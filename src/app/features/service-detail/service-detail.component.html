@@ -1,0 +1,111 @@
+<div class="detail-page">
+
+  <!-- Header -->
+  <header class="header">
+    <button class="back-btn" (click)="goBack()">
+      ← Back to Dashboard
+    </button>
+    <div class="live-indicator">
+      <span class="pulse"></span>
+      LIVE
+    </div>
+  </header>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Fetching service data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="error && !loading">
+    <div class="error-code">{{ error.split(' ')[0] }}</div>
+    <div class="error-message">{{ error }}</div>
+    <p class="error-desc">
+      {{ error.startsWith('404') 
+        ? 'The service you are looking for does not exist.' 
+        : 'An unexpected error occurred on the server.' }}
+    </p>
+    <button class="back-btn-lg" (click)="goBack()">← Return to Dashboard</button>
+  </div>
+
+  <!-- Service Detail -->
+  <div class="detail-content" *ngIf="service && !loading && !error">
+
+    <!-- Service Header -->
+    <div class="service-header">
+      <div class="service-title">
+        <h1>{{ service.name }}</h1>
+        <span class="version">{{ service.version }}</span>
+      </div>
+      <div class="status-badge" [ngClass]="getStatusClass(service.status)">
+        <span class="status-dot"></span>
+        {{ service.status }}
+      </div>
+    </div>
+
+    <!-- Metrics Row -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-info">
+          <div class="metric-value">
+            {{ service.responseTime === 0 ? 'N/A' : service.responseTime + 'ms' }}
+          </div>
+          <div class="metric-label">Response Time</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">📈</div>
+        <div class="metric-info">
+          <div class="metric-value">{{ service.uptime }}</div>
+          <div class="metric-label">Uptime</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🕒</div>
+        <div class="metric-info">
+          <div class="metric-value">{{ service.lastHeartbeat | date:'HH:mm:ss' }}</div>
+          <div class="metric-label">Last Heartbeat</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">📅</div>
+        <div class="metric-info">
+          <div class="metric-value">{{ service.lastHeartbeat | date:'dd MMM yyyy' }}</div>
+          <div class="metric-label">Date</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Stream -->
+    <div class="log-section">
+      <div class="log-header">
+        <h2>Log Stream</h2>
+        <span class="log-count">{{ service.logs.length }} entries</span>
+      </div>
+
+      <div class="log-terminal">
+        <div class="terminal-bar">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">{{ service.name }} — live logs</span>
+        </div>
+        <div class="log-entries">
+          <div
+            class="log-entry"
+            *ngFor="let log of service.logs; let i = index"
+            [ngClass]="getLogClass(log.level)"
+          >
+            <span class="log-index">[{{ i + 1 }}]</span>
+            <span class="log-time">{{ log.timestamp | date:'HH:mm:ss' }}</span>
+            <span class="log-level">{{ log.level }}</span>
+            <span class="log-message">{{ log.message }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,111 @@
+<div class="dashboard">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <div>
+          <h1>NuxaCommand</h1>
+          <span class="subtitle">Service Reliability Center</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-indicator">
+        <span class="pulse"></span>
+        LIVE
+      </div>
+      <div class="last-updated">
+        Last sync: {{ lastUpdated | date:'HH:mm:ss' }}
+      </div>
+    </div>
+  </header>
+
+  <!-- Error Banner -->
+  <div class="error-banner" *ngIf="error">
+    <span class="error-icon">⚠</span>
+    <span>{{ error }}</span>
+    <span class="error-hint">Make sure mock server is running on port 3000</span>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-value">{{ totalServices }}</div>
+      <div class="stat-label">Total Services</div>
+    </div>
+    <div class="stat-card up">
+      <div class="stat-value">{{ upCount }}</div>
+      <div class="stat-label">Operational</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-value">{{ warningCount }}</div>
+      <div class="stat-label">Degraded</div>
+    </div>
+    <div class="stat-card down">
+      <div class="stat-value">{{ downCount }}</div>
+      <div class="stat-label">Outage</div>
+    </div>
+  </div>
+
+  <!-- Section Title -->
+  <div class="section-title">
+    <span>Service Registry</span>
+    <span class="service-count">{{ totalServices }} services monitored</span>
+  </div>
+
+  <!-- Services Grid -->
+  <div class="services-grid" *ngIf="!error && services.length > 0">
+    <div
+      class="service-card"
+      *ngFor="let service of services"
+      [class.card-down]="service.status === 'DOWN'"
+      [class.card-warning]="service.status === 'WARNING'"
+      [class.card-changed]="isChanged(service.id)"
+      (click)="navigateToDetail(service.id)"
+    >
+      <!-- Status Changed Toast -->
+      <div class="change-toast" *ngIf="isChanged(service.id)">
+        ⚡ Status Updated!
+      </div>
+
+      <div class="card-header">
+        <div class="service-info">
+          <h3>{{ service.name }}</h3>
+          <span class="version">{{ service.version }}</span>
+        </div>
+        <div class="status-badge" [ngClass]="getStatusClass(service.status)">
+          <span class="status-dot"></span>
+          {{ service.status }}
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="metric">
+          <span class="metric-label">Response Time</span>
+          <span class="metric-value" [ngClass]="getResponseTimeClass(service.responseTime)">
+            {{ service.responseTime === 0 ? 'N/A' : service.responseTime + 'ms' }}
+          </span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Uptime</span>
+          <span class="metric-value">{{ service.uptime }}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Last Heartbeat</span>
+          <span class="metric-value">{{ service.lastHeartbeat | date:'HH:mm:ss' }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="view-detail">View Log Stream →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="!error && services.length === 0">
+    <div class="spinner"></div>
+    <p>Connecting to services...</p>
+  </div>
+</div>
